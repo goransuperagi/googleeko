@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Google Ekosystem – Start</title>
+  <style>
+    :root{
+      --bg:#0b0d10;--fg:#e7ecf3;--mut:#9aa3ad;--card:#12151b;--bdr:#1c2330;--pri:#4285F4;
+      --red:#EA4335;--yellow:#FBBC05;--green:#34A853;--blue:#4285F4;--mag:#A142F4;
+      --radius:18px;--shadow:0 8px 30px rgba(0,0,0,.25)
+    }
+    :root[data-theme="light"]{
+      --bg:#f6f8fb;--fg:#0b0d10;--mut:#505a67;--card:#ffffff;--bdr:#e5e9f0;--pri:#1c6fe8
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial}
+    a{color:var(--pri);text-decoration:none}
+    a:focus{outline:2px dashed var(--pri);outline-offset:2px}
+
+    /* --- Generativ “Google-aktig” bakgrund (ingen extern bild) --- */
+    body::before{
+      content:"";position:fixed;inset:-20vmax;z-index:-2;
+      background:
+        radial-gradient(45vmax 45vmax at 15% 25%, color-mix(in oklab, var(--blue) 80%, transparent) 0%, transparent 60%),
+        radial-gradient(35vmax 35vmax at 85% 20%, color-mix(in oklab, var(--yellow) 80%, transparent) 0%, transparent 65%),
+        radial-gradient(40vmax 40vmax at 20% 85%, color-mix(in oklab, var(--green) 80%, transparent) 0%, transparent 60%),
+        radial-gradient(38vmax 38vmax at 80% 80%, color-mix(in oklab, var(--red) 80%, transparent) 0%, transparent 65%),
+        conic-gradient(from 0turn at 50% 50%, var(--blue), var(--green), var(--yellow), var(--red), var(--blue));
+      filter: blur(60px) saturate(110%);
+      animation: floaty 36s linear infinite alternate;
+    }
+    @keyframes floaty{to{transform:translate3d(2vw,-1.5vh,0) rotate(.5deg)}}
+
+    /* Subtilt rutnät för “ekosystem-känsla” */
+    body::after{
+      content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.06), transparent 55%) 0 0/ 48px 48px;
+      mask:linear-gradient(#000,transparent 75%);
+    }
+
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:24px;height:24px;border-radius:6px;background:conic-gradient(from .25turn,var(--blue),var(--green),var(--yellow),var(--red),var(--blue));box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+    .title{font-weight:700;letter-spacing:.2px}
+
+    .toolbar{display:flex;gap:8px}
+    .btn{display:inline-grid;grid-auto-flow:column;align-items:center;gap:.5rem;
+      padding:.6rem .9rem;border-radius:12px;border:1px solid var(--bdr);background:var(--card);color:var(--fg);
+      box-shadow:var(--shadow);font-weight:600}
+    .btn.ghost{background:transparent}
+    .btn:focus{outline:2px dashed var(--pri)}
+
+    main{padding:12px 16px;max-width:1200px;margin-inline:auto}
+    .grid{display:grid;gap:12px;grid-template-columns:260px 1fr 300px}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}.aside.left,.aside.right{order:2}.center{order:1}}
+
+    .card{background:color-mix(in oklab, var(--card) 92%, transparent);border:1px solid var(--bdr);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .panel{padding:14px}
+
+    .aside h2,.center h1{margin:.2rem 0 .6rem}
+    .aside h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+
+    /* App-knappar vänster */
+    .apps{display:grid;grid-template-columns:1fr;gap:8px}
+    .appbtn{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;padding:.55rem .7rem;border:1px solid var(--bdr);border-radius:12px;background:linear-gradient(180deg, color-mix(in oklab, var(--card) 90%, transparent), transparent);}
+    .appbtn span{font-weight:600}
+    .appbtn svg{width:22px;height:22px}
+    .pill{font-size:12px;color:var(--mut);border:1px solid var(--bdr);border-radius:999px;padding:.18rem .5rem}
+    .appbtn:focus{outline:2px dashed var(--pri)}
+
+    /* Mitten/hero */
+    .hero{display:grid;gap:10px;align-items:center;justify-items:start}
+    .cta{font-size:16px}
+    .mut{color:var(--mut)}
+
+    /* Höger: templates */
+    .links{display:grid;gap:8px}
+    .links a{padding:.55rem .7rem;border:1px solid var(--bdr);border-radius:12px}
+
+    /* README */
+    .readme{margin-top:12px}
+
+    /* Publicera – länk nere till vänster + :target-popup */
+    footer.nav{position:fixed;left:10px;bottom:10px;font-size:12px;z-index:10}
+    footer.nav a{color:inherit;opacity:.8;background:var(--card);border:1px solid var(--bdr);padding:.35rem .55rem;border-radius:8px}
+    .popup{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45)}
+    .popup:target{display:block}
+    .popup .box{background:var(--card);border:1px solid var(--bdr);border-radius:14px;max-width:760px;margin:8vh auto;padding:16px}
+    .popup h2{margin:.2rem 0 .6rem}
+    .popup .btn{box-shadow:none}
+    .close{float:right}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="Google Ekosystem">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="title">Google Ekosystem</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost" onclick="HDG_ToggleTheme()" aria-pressed="false" title="Växla tema">Växla tema</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" role="region" aria-label="Tre paneler">
+      <!-- VÄNSTER -->
+      <aside class="card panel aside left" aria-label="Snabblänkar till Google-appar">
+        <h2>Google-appar</h2>
+        <nav class="apps" aria-label="App-länkar">
+          <!-- Ikonerna är abstrakta, färgkodade cirklar/figurer -->
+          <a class="appbtn" href="https://mail.google.com" target="_blank" rel="noopener" aria-label="Öppna Gmail">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="var(--red)"/><path d="M4 7l8 6 8-6" fill="none" stroke="#fff" stroke-width="2"/></svg>
+            <span>Gmail</span><span class="pill">E‑post</span>
+          </a>
+          <a class="appbtn" href="https://drive.google.com" target="_blank" rel="noopener" aria-label="Öppna Drive">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16l5-9h2l5 9-2 3H8z" fill="var(--green)"/></svg>
+            <span>Drive</span><span class="pill">Filer</span>
+          </a>
+          <a class="appbtn" href="https://docs.google.com" target="_blank" rel="noopener" aria-label="Öppna Docs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" fill="var(--blue)"/><line x1="8" y1="8" x2="16" y2="8" stroke="#fff"/><line x1="8" y1="12" x2="16" y2="12" stroke="#fff"/><line x1="8" y1="16" x2="14" y2="16" stroke="#fff"/></svg>
+            <span>Docs</span><span class="pill">Dokument</span>
+          </a>
+          <a class="appbtn" href="https://sheets.google.com" target="_blank" rel="noopener" aria-label="Öppna Sheets">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="var(--green)"/><path d="M7 8h10M7 12h10M7 16h6" stroke="#fff"/></svg>
+            <span>Sheets</span><span class="pill">Kalkyl</span>
+          </a>
+          <a class="appbtn" href="https://slides.google.com" target="_blank" rel="noopener" aria-label="Öppna Slides">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" fill="var(--yellow)"/><rect x="8" y="9" width="8" height="6" fill="#000" opacity=".25"/></svg>
+            <span>Slides</span><span class="pill">Presentation</span>
+          </a>
+          <a class="appbtn" href="https://calendar.google.com" target="_blank" rel="noopener" aria-label="Öppna Calendar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="var(--blue)"/><rect x="3" y="7" width="18" height="3" fill="#000" opacity=".25"/><rect x="8" y="11" width="4" height="4" rx="1" fill="#fff"/></svg>
+            <span>Calendar</span><span class="pill">Schema</span>
+          </a>
+          <a class="appbtn" href="https://maps.google.com" target="_blank" rel="noopener" aria-label="Öppna Maps">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4.4 0 8 3.3 8 7.5S12 21 12 21 4 14.9 4 10.5 7.6 3 12 3z" fill="var(--red)"/></svg>
+            <span>Maps</span><span class="pill">Kartor</span>
+          </a>
+          <a class="appbtn" href="https://youtube.com" target="_blank" rel="noopener" aria-label="Öppna YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" fill="var(--red)"/><polygon points="10,9 16,12 10,15" fill="#fff"/></svg>
+            <span>YouTube</span><span class="pill">Video</span>
+          </a>
+          <a class="appbtn" href="https://gemini.google.com" target="_blank" rel="noopener" aria-label="Öppna Gemini">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="var(--mag)"/><circle cx="16" cy="16" r="5" fill="var(--blue)"/></svg>
+            <span>Gemini</span><span class="pill">AI</span>
+          </a>
+          <a class="appbtn" href="https://photos.google.com" target="_blank" rel="noopener" aria-label="Öppna Photos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10L2 12a10 10 0 0 1 10-10z" fill="var(--yellow)"/><path d="M12 12v10A10 10 0 0 1 2 12h10z" fill="var(--red)"/><path d="M12 12h10A10 10 0 0 1 12 22v-10z" fill="var(--green)"/><path d="M12 12H2A10 10 0 0 1 12 2v10z" fill="var(--blue)"/></svg>
+            <span>Photos</span><span class="pill">Bilder</span>
+          </a>
+          <a class="appbtn" href="https://keep.google.com" target="_blank" rel="noopener" aria-label="Öppna Keep">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="4" fill="var(--yellow)"/><circle cx="12" cy="12" r="2" fill="#000" opacity=".35"/></svg>
+            <span>Keep</span><span class="pill">Anteckningar</span>
+          </a>
+          <a class="appbtn" href="https://meet.google.com/" target="_blank" rel="noopener" aria-label="Öppna Meet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="3" fill="var(--green)"/><polygon points="17,9 22,12 17,15" fill="var(--red)"/></svg>
+            <span>Meet</span><span class="pill">Möten</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- MITTEN -->
+      <section class="card panel center" aria-labelledby="heroTitle">
+        <h1 id="heroTitle">Möte</h1>
+        <div class="hero">
+          <p class="mut">Starta ett videomöte direkt i Google Meet.</p>
+          <a class="btn cta" href="https://meet.google.com/" target="_blank" rel="noopener" aria-label="Starta Google Meet nu">
+            <!-- Kameralik ikon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3" fill="var(--green)"/><polygon points="16,9 22,12 16,15" fill="var(--red)"/></svg>
+            Starta Google Meet
+          </a>
+        </div>
+      </section>
+
+      <!-- HÖGER -->
+      <aside class="card panel aside right" aria-label="Templates och genvägar">
+        <h2>Templates & genvägar</h2>
+        <div class="links">
+          <a href="https://docs.new" target="_blank" rel="noopener" aria-label="Nytt Google Doc">docs.new – Nytt dokument</a>
+          <a href="https://sheets.new" target="_blank" rel="noopener" aria-label="Nytt Google Sheet">sheets.new – Ny kalkyl</a>
+          <a href="https://slides.new" target="_blank" rel="noopener" aria-label="Ny Google Slides">slides.new – Ny presentation</a>
+          <a href="https://form.new" target="_blank" rel="noopener" aria-label="Ny Google Form">form.new – Nytt formulär</a>
+          <a href="https://site.new" target="_blank" rel="noopener" aria-label="Ny Google Site">site.new – Ny webbplats</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- README (auto) -->
+    <section class="card panel readme" aria-label="README">
+      <h2>README (snabbguide)</h2>
+      <ol>
+        <li>Spara denna sida som <code>index.html</code>.</li>
+        <li>Öppna lokalt i webbläsare för test.</li>
+        <li>Publicera via GitHub Pages (se knappen “Publicera” nere till vänster).</li>
+        <li>Byt färger/toner i <code>:root</code> eller använd knappen “Växla tema”.</li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- Publicera-länk nere till vänster -->
+  <footer class="nav"><a href="#publicera" aria-haspopup="dialog">Publicera</a></footer>
+
+  <!-- :target-popup, ingen extern JS -->
+  <section id="publicera" class="popup" role="dialog" aria-modal="true" aria-labelledby="pubTitle">
+    <div class="box">
+      <a class="btn close" href="#" aria-label="Stäng">Stäng</a>
+      <h2 id="pubTitle">Publicera på GitHub Pages</h2>
+      <ul>
+        <li>Skapa repo → <a class="btn" href="https://github.com/new" target="_blank" rel="noopener">Öppna GitHub</a></li>
+        <li>Ladda upp <b>index.html</b> i root på <b>main</b></li>
+        <li><i>Settings → Pages</i>, välj <b>Deploy from branch + main/(root)</b> och klicka <b>Save</b></li>
+        <li>Url visas snart (<code>https://&lt;user&gt;.github.io/&lt;repo&gt;/</code>)</li>
+        <li><i>Actions</i> → då ser du deploy in progress</li>
+        <li><i>Code</i> → editera, comitta, deploy kör igång automatiskt</li>
+        <li><i>Hjälp</i> → <a class="btn" href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">docs-länk</a></li>
+        <li>Efter det: varje commit till main publiceras automatiskt</li>
+        <li>När bygget är klart: en klickbar URL visas i Pages</li>
+        <li>Tips-rad: Om du inte ser URL ännu, kolla Actions eller prova direkt URL</li>
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    // Tema-växlare (mörk/ljus)
+    (function(){
+      const key='hdg-theme';
+      const saved=localStorage.getItem(key);
+      if(saved) document.documentElement.setAttribute('data-theme', saved);
+      window.HDG_ToggleTheme = function(){
+        const cur=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+        document.documentElement.setAttribute('data-theme', cur);
+        localStorage.setItem(key, cur);
+      };
+    })();
+  </script>
+</body>
+</html>
